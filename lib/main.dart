@@ -1,7 +1,11 @@
+
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 void main() {
   runApp(MainApp());
+  
 }
 
 class MainApp extends StatelessWidget {
@@ -78,8 +82,12 @@ Navigator.pushNamed(context, '/routeName') method
 //===============================home screen===============================
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
+   HomeScreen({super.key});
+  final List<String> data = ['Flutter', 'Dart', 'Firebase', 'API'];
+  void getData(){
+    print('data from home screen');
+    print(data);
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -118,9 +126,10 @@ class HomeScreen extends StatelessWidget {
       ),
       drawer: Sidebar(),
       appBar: AppBar(title: Text('Home Screen')),
-      body: Center(child: Text('Welcome to Home Screen')),
+      body: Center(child: TextButton(onPressed: getData, child: Text('Get Data'))),
     );
   }
+
 }
 //===============================about screen===============================
 
@@ -137,8 +146,64 @@ class AboutScreen extends StatelessWidget {
 }
 //===============================contact screen===============================
 
-class ContactScreen extends StatelessWidget {
+class ContactScreen extends StatefulWidget {
   const ContactScreen({super.key});
+
+  @override
+  State<ContactScreen> createState() => _ContactScreenState();
+}
+
+class _ContactScreenState extends State<ContactScreen> {
+
+      void initState(){
+        super.initState();
+        runAllRequests();
+      }
+      Future<void> runAllRequests() async {
+        await  fetchUsers();//
+        await  createUser();//
+        await  updateUser();//
+        // await  patchUser();//
+        // await  deleteUser();//
+      }
+
+      Future<void>  fetchUsers() async{
+        final response = await http.get
+        (Uri.parse('https://jsonplaceholder.typicode.com/users'));
+        print('----------------GET----------------');
+        print('Status code: ${response.statusCode}');
+        print('Response body: ${response.body}');
+      }
+      Future<void> createUser() async{
+        final response = await http.post(
+          Uri.parse('https://jsonplaceholder.typicode.com/users'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'name': 'John Doe',
+            'email': 'john.doe@example.com',
+            'phone': '123-456-7890',
+          }),
+        );
+        print('----------------POST----------------');
+        print('Status code: ${response.statusCode}');
+        print('Response body: ${response.body}');
+      }
+
+      Future<void> updateUser() async{
+        final response = await http.put(
+          Uri.parse('https://jsonplaceholder.typicode.com/users/1'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'name': 'Jane Doe',
+            'email': 'obed@smat.dev',
+            'phone': '987-654-3210',
+          }),
+        );
+        print('----------------PUT----------------');
+        print('Status code: ${response.statusCode}'); 
+        print('Response body: ${response.body}');
+      }
+
 
   @override
   Widget build(BuildContext context) {
